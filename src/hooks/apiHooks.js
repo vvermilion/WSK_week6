@@ -1,4 +1,5 @@
 import {useState, useEffect} from 'react';
+import {useNavigate} from 'react-router';
 import {fetchData} from '../utils/fetchData';
 
 const MEDIA_API = import.meta.env.VITE_MEDIA_API;
@@ -12,6 +13,7 @@ const UPLOAD_API = import.meta.env.VITE_UPLOAD_SERVER;
  */
 const useMedia = () => {
   const [mediaArray, setMediaArray] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const getMedia = async () => {
@@ -63,7 +65,29 @@ const useMedia = () => {
     return mediaResponse;
   };
 
-  return {mediaArray, postMedia};
+  const deleteMedia = async (mediaId, token) => {
+    const result = await fetchData(`${MEDIA_API}/media/${mediaId}`, {
+      method: 'DELETE',
+      headers: {Authorization: 'Bearer ' + token},
+    });
+    navigate(0);
+    return result;
+  };
+
+  const modifyMedia = async (mediaId, mediaData, token) => {
+    const result = await fetchData(`${MEDIA_API}/media/${mediaId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token,
+      },
+      body: JSON.stringify(mediaData),
+    });
+    navigate(0);
+    return result;
+  };
+
+  return {mediaArray, postMedia, deleteMedia, modifyMedia};
 };
 
 /**
