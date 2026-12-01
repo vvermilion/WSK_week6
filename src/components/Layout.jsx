@@ -17,7 +17,7 @@ const Layout = () => {
         <h1>My super media app</h1>
         <nav id="nav">
           <div className="nav-greeting">Hei {user?.username ?? 'vierailija'}!</div>
-          <ul className="nav-list">
+          <ul className="nav-list m-0 flex list-none items-center gap-1 p-0 max-[480px]:w-full max-[480px]:flex-wrap max-[480px]:justify-center">
             <li className="nav-item">
               <Link to="/">Home</Link>
             </li>
