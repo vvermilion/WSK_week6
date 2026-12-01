@@ -1,3 +1,5 @@
+import Likes from './Likes.jsx';
+
 const SingleView = (props) => {
   const {item, setItem} = props;
   if (!item) return null;
@@ -25,6 +27,7 @@ const SingleView = (props) => {
         )}
 
         <p>{item.description ? item.description : 'No description'}</p>
+        <Likes mediaId={item.media_id} />
       </div>
     </dialog>
   );
