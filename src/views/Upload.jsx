@@ -2,9 +2,13 @@ import {useState} from 'react';
 import useForm from '../hooks/formHooks';
 import {useFile} from '../hooks/apiHooks';
 import {useMedia} from '../hooks/apiHooks';
+import {useNavigate} from 'react-router';
 
 const Upload = () => {
   const [file, setFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const navigate = useNavigate();
 
   const initValues = {
     title: '',
@@ -14,38 +18,32 @@ const Upload = () => {
   const {postFile} = useFile();
   const {postMedia} = useMedia();
 
-  const doUpload = async (FormData) => {
+  const doUpload = async (inputs) => {
+    setUploadError('');
     const token = localStorage.getItem('token');
+    if (!token) {
+      setUploadError('You must be logged in to upload a file.');
+      return;
+    }
+    if (!file) {
+      setUploadError('Choose a file to upload.');
+      return;
+    }
 
+    setUploading(true);
     try {
-      // TODO: call postFile function (see below)
-      console.log('File:', file);
-      // TODO: call postMedia function (see below)
-      console.log('FormData', FormData);
-
       const fileResponse = await postFile(file, token);
-      console.log('APIVASTAUS koko', fileResponse);
-      console.log('APIVASTAUS data', fileResponse.fileData.data);
-
-      const mediaResponse = await postMedia(
-        fileResponse.fileData.data,
-        FormData,
-        token,
-      );
-      console.log(mediaResponse);
-
-      // TODO: redirect to Home
-    } catch (e) {
-      console.log(e.message);
+      await postMedia(fileResponse.fileData.data, inputs, token);
+      navigate('/');
+    } catch (error) {
+      setUploadError(error.message);
+    } finally {
+      setUploading(false);
     }
   };
 
   const handleFileChange = (evt) => {
-    if (evt.target.files) {
-      console.log(evt.target.files[0]);
-      // TODO: set the file to state
-      setFile(evt.target.files[0]);
-    }
+    setFile(evt.target.files?.[0] ?? null);
   };
 
   const {handleSubmit, handleInputChange, inputs} = useForm(
@@ -96,10 +94,11 @@ const Upload = () => {
         />
         <button
           type="submit"
-          disabled={file && inputs.title.length > 3 ? false : true}
+          disabled={!file || inputs.title.trim().length <= 3 || uploading}
         >
-          Upload
+          {uploading ? 'Uploading…' : 'Upload'}
         </button>
+        {uploadError && <p role="alert">{uploadError}</p>}
       </form>
     </>
   );
