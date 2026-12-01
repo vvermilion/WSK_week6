@@ -1,4 +1,4 @@
-import {useState, useEffect} from 'react';
+import {useCallback, useState, useEffect} from 'react';
 import {useNavigate} from 'react-router';
 import {fetchData} from '../utils/fetchData';
 
@@ -170,4 +170,43 @@ const useFile = () => {
   return {postFile};
 };
 
-export {useMedia, useUser, useAuthentication, useFile};
+const useLike = () => {
+  const postLike = useCallback(async (mediaId, token) => {
+    return await fetchData(`${MEDIA_API}/likes`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token,
+      },
+      body: JSON.stringify({media_id: Number(mediaId)}),
+    });
+  }, []);
+
+  const deleteLike = useCallback(async (likeId, token) => {
+    return await fetchData(`${MEDIA_API}/likes/${likeId}`, {
+      method: 'DELETE',
+      headers: {Authorization: 'Bearer ' + token},
+    });
+  }, []);
+
+  const getLikeCountByMediaId = useCallback(async (mediaId) => {
+    return await fetchData(`${MEDIA_API}/likes/count/${mediaId}`);
+  }, []);
+
+  const getLikeByUser = useCallback(async (mediaId, token) => {
+    try {
+      return await fetchData(`${MEDIA_API}/likes/bymedia/user/${mediaId}`, {
+        headers: {Authorization: 'Bearer ' + token},
+      });
+    } catch (error) {
+      if (error.message === 'Like not found') {
+        return null;
+      }
+      throw error;
+    }
+  }, []);
+
+  return {postLike, deleteLike, getLikeCountByMediaId, getLikeByUser};
+};
+
+export {useMedia, useUser, useAuthentication, useFile, useLike};
